@@ -49,6 +49,18 @@ services:
 - `VPN_TYPE=wireguard`
 - `WIREGUARD_PRIVATE_KEY` is your 32 byte key in base64 format. The private key can be obtained by [generating a Wireguard configuration file](https://account.proton.me/u/0/vpn/WireGuard) and copy the displayed `PrivateKey` value. Note this value works for all ProtonVPN servers. 💁 [Guide on how to generate a configuration file](https://protonvpn.com/support/wireguard-configurations/)
 
+#### Getting the key from the command line
+
+If you would rather not click through the web dashboard (headless host, scripted setup), the third party tool [protonvpn-wg-confgen](https://github.com/hatemosphere/protonvpn-wg-confgen) logs in to your Proton account and generates the same kind of configuration file:
+
+```sh
+protonvpn-wg-confgen --username myuser --countries NL --output proton.conf
+grep PrivateKey proton.conf
+```
+
+- Add `--port-forwarding` for NAT-PMP or `--moderate-nat` for Moderate NAT, the same options the dashboard offers
+- The key is valid for a year. `--renew-serial` extends it without changing the key, so your Gluetun configuration stays as it is
+
 ## Optional environment variables
 
 - `SERVER_COUNTRIES`: Comma separated list of countries
@@ -72,6 +84,7 @@ services:
 Requirements:
 
 - `VPN_PORT_FORWARDING=on`
+- For Wireguard only, when [generating a configuration file](https://account.proton.me/u/0/vpn/WireGuard), under `Select VPN options`, enable `NAT-PMP (Port Forwarding)`
 - For OpenVPN only, append `+pmp` to your OpenVPN username (thanks to [@mortimr](https://github.com/qdm12/gluetun/issues/1760#issuecomment-1669518288)). If needed, see the [ProtonVPN OpenVPN port forwarding documentation](https://protonvpn.com/support/port-forwarding-manual-setup#openvpn).
 
 ProtonVPN will forward a random port. See [vpn port forwarding options](../advanced/vpn-port-forwarding.md) for ways to access the forwarded port. Additionally it is also available in the logs and can be redirected automatically using [port forwarding options](../options/port-forwarding.md). Subsequently you can setup your favorite software to listen on the given port, or use redirection. Redirection might not be sufficient in all cases, as the software (i.e. Torrenting) may broadcast the port it's listening on which is not the redirected port.
